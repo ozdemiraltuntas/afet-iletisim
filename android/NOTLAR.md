@@ -1,6 +1,7 @@
-Afet İletişim Android 0.2.0
+Afet İletişim 0.3.0 — yeni modern tasarım
 
-- ŞEBEKESİZ MOD artık gerçekten çalışıyor: Bluetooth + Wi-Fi ile yakındaki Afet İletişim telefonlarını bulur ve otomatik bağlanır
-- S.O.S, ihtiyaç ve duyurular internet olmadan telefondan telefona gider; her telefon ileriye aktarır (köprü)
-- Yakında S.O.S gelince ekranda kırmızı uyarı çıkar ve telefon titrer
-- İnternet giderse şebekesiz mod kendiliğinden açılır
+- Açılışta "Sen kimsin?": Yardım istiyorum / Kurtarma ekibiyim
+- Afetzede ekranı: 3 saniye basılı tutulan büyük S.O.S, durum seçimi, konum, düdük, S.O.S ışıklı el feneri
+- Çağrı yakındaki telefonlar üzerinden tüm ekiplere gider; ekip üstlenince afetzede "yardım geliyor" görür
+- Kurtarma ekipleri: ortak odalar + şifreli ekip odaları (mesajlar şifreli)
+- Açık tema varsayılan, Ayarlar'dan koyu tema

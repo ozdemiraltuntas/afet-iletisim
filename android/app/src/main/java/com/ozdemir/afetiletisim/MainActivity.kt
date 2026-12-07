@@ -95,7 +95,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         web = WebView(this)
-        web.setBackgroundColor(Color.parseColor("#0E1115"))
+        web.setBackgroundColor(Color.parseColor("#F4F5F7"))
         setContentView(web)
 
         val s = web.settings
@@ -228,6 +228,42 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun torch(acik: Boolean) {
+            runOnUiThread {
+                try {
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        val cm = getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+                        val kamera = cm.cameraIdList.firstOrNull {
+                            cm.getCameraCharacteristics(it)
+                                .get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                        }
+                        if (kamera != null) cm.setTorchMode(kamera, acik)
+                    }
+                } catch (_: Exception) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun statusBar(renk: String, acikTema: Boolean) {
+            runOnUiThread {
+                try {
+                    val c = Color.parseColor(renk)
+                    window.statusBarColor = c
+                    window.navigationBarColor = c
+                    web.setBackgroundColor(c)
+                    if (Build.VERSION.SDK_INT >= 23) {
+                        @Suppress("DEPRECATION")
+                        var f = window.decorView.systemUiVisibility
+                        f = if (acikTema) f or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                            else f and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                        @Suppress("DEPRECATION")
+                        window.decorView.systemUiVisibility = f
+                    }
+                } catch (_: Exception) {}
+            }
+        }
 
         @JavascriptInterface
         fun meshStart(ad: String) { runOnUiThread { meshBaslat(ad) } }
