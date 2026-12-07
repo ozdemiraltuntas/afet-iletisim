@@ -68,7 +68,7 @@ jobs:
       - name: Web dosyalarını APK'nın içine koy (internetsiz açılış için)
         run: |
           mkdir -p android/app/src/main/assets/web
-          cp index.html style.css app.js manifest.json sw.js icon.svg icon-192.png icon-512.png android/app/src/main/assets/web/
+          cp index.html style.css app.js manifest.json sw.js icon-192.png icon-512.png logo-96.png android/app/src/main/assets/web/
 
       - name: APK derle
         working-directory: android

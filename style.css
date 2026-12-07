@@ -49,7 +49,7 @@ textarea.f{resize:none;height:76px}
 .btn.dash{border:1.5px dashed var(--muted);color:var(--soft);background:none}
 
 /* Rol seçimi */
-.logo{width:48px;height:48px;border-radius:15px;background:var(--red);display:flex;align-items:center;justify-content:center;flex:none}
+.logo{width:52px;height:52px;border-radius:15px;flex:none;display:block}
 .logo svg{width:26px;height:26px;stroke:#fff;stroke-width:2.4}
 .rolk{flex:1;border-radius:28px;text-align:left;padding:24px;display:flex;flex-direction:column;justify-content:space-between;min-height:170px}
 .rolk .ic{width:62px;height:62px;border-radius:20px}

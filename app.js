@@ -1,6 +1,6 @@
 /* Afet İletişim — web + Android (WebView) ortak uygulama */
 'use strict';
-var VERSION = '0.3.0';
+var VERSION = '0.3.1';
 var ANDROID = !!window.AfetAndroid;
 var MESH = ANDROID && typeof AfetAndroid.meshStart === 'function';
 var TORCH = ANDROID && typeof AfetAndroid.torch === 'function';
