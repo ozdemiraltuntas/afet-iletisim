@@ -53,6 +53,8 @@ class MainActivity : Activity() {
     private var indirmeAlici: BroadcastReceiver? = null
     private var mesh: Mesh? = null
     private var meshAdBekleyen: String? = null
+    private var dosyaCevap: android.webkit.ValueCallback<Array<Uri>>? = null
+    private val DOSYA_ISTEK = 43
 
     /** Web sayfasına JavaScript ile haber ver (her zaman ana iş parçacığında). */
     fun js(kod: String) {
@@ -129,6 +131,21 @@ class MainActivity : Activity() {
         }
 
         web.webChromeClient = object : WebChromeClient() {
+            /* Odada "fotoğraf gönder": galeri / kamera seçici */
+            override fun onShowFileChooser(view: WebView, cevap: android.webkit.ValueCallback<Array<Uri>>,
+                                           params: FileChooserParams): Boolean {
+                dosyaCevap?.onReceiveValue(null)
+                dosyaCevap = cevap
+                return try {
+                    val sec = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                    val kamera = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                    val secici = Intent.createChooser(sec, "Fotoğraf seç")
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(secici, DOSYA_ISTEK)
+                    true
+                } catch (e: Exception) { dosyaCevap = null; false }
+            }
+
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
                 if (konumIzniVar()) {
                     callback.invoke(origin, true, false)
@@ -194,6 +211,17 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Activity sonucu")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == DOSYA_ISTEK) {
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            dosyaCevap?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            dosyaCevap = null
+        }
+    }
+
     /** Geri tuşu: önce web uygulaması ana sayfaya döner, ana sayfadaysa uygulama kapanır. */
     @Deprecated("Activity geri tuşu")
     override fun onBackPressed() {
@@ -228,6 +256,14 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun konumAyar() {
+            runOnUiThread {
+                if (!konumIzniVar()) konumIste()
+                else try { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) } catch (_: Exception) {}
+            }
+        }
 
         @JavascriptInterface
         fun torch(acik: Boolean) {

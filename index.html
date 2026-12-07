@@ -3,150 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F5F7">
+<meta name="theme-color" content="#F2F4F8">
 <title>Afet İletişim</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=0.3.1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 <script>try{var t=localStorage.getItem('afet_tema');if(t)document.documentElement.setAttribute('data-tema',JSON.parse(t));}catch(e){}</script>
 </head>
 <body>
 <div class="app">
 
-<!-- 1. GİRİŞ: SEN KİMSİN? -->
-<section class="scr" id="s-rol">
-  <div class="row"><img class="logo" src="logo-96.png" alt="Afet İletişim logosu">
+<!-- ============ 1. GİRİŞ: SEN KİMSİN? ============ -->
+<section class="scr pad" id="s-rol">
+  <div class="row" style="margin-top:6px"><img class="logo" src="logo-96.png" alt="Afet İletişim logosu">
     <div><div class="h1">Afet İletişim</div><div class="sub">İnternet olmasa da yardım ulaşsın</div></div></div>
-  <div class="row" style="gap:8px"><span class="pill" id="rolKonum" style="color:var(--muted)">● Konum…</span><span class="pill" style="color:var(--navy)">● Yakın mod hazır</span></div>
-  <div class="h2" style="margin-top:4px">Sen kimsin?</div>
+  <div class="h2" style="margin-top:10px">Sen kimsin?</div>
+  <div class="sub" style="margin-top:-6px;font-size:14px;font-weight:500">Doğru bölüme girmen önemli. Lütfen kendine uygun olanı seç.</div>
   <button class="rolk yardim" id="rolYardim"><span class="ic" data-ic="sos"></span>
-    <span><b>Yardım istiyorum</b><small>Enkaz altındayım, mahsur kaldım ya da yaralıyım. Konumum tüm kurtarma ekiplerine gitsin.</small></span></button>
+    <span><b>Yardım istiyorum</b><small>Vatandaşım. Enkaz altında, mahsur ya da yaralıysam konumum tüm kurtarma ekiplerine gitsin.</small></span></button>
   <button class="rolk ekip" id="rolEkip"><span class="ic" data-ic="kalkan"></span>
-    <span><b>Kurtarma ekibiyim</b><small>AFAD, AKUT, GAME ve gönüllü ekipler. Adın ve ekibinle giriş yap.</small></span></button>
-  <div class="sub" style="text-align:center">Seçimini sonra Ayarlar'dan değiştirebilirsin</div>
+    <span><b>Arama kurtarma ekibiyim</b><small>AFAD, AKUT, UMKE, GAME, belediye ve kayıtlı gönüllü ekipler için.</small></span></button>
+  <div class="uyari blue" style="margin-top:auto"><span data-ic="bilgi"></span><span>Şebeke yoksa uygulama, yakındaki telefonlar üzerinden <b>Bluetooth ve Wi-Fi</b> ile haberleşir. Konum iznini açık tut.</span></div>
 </section>
 
-<!-- 2. AFETZEDE: YARDIM İSTE -->
-<section class="scr" id="s-yardim">
-  <div class="row sp"><div class="h1">Yardım iste</div><button class="iconbtn" data-ayar aria-label="Ayarlar"><span data-ic="ayar"></span></button></div>
-  <div class="grid3">
-    <div class="stat"><span>İNTERNET</span><b id="yNet">—</b></div>
-    <div class="stat"><span>YAKIN MOD</span><b id="yMesh" style="color:var(--navy)">—</b></div>
-    <div class="stat"><span>KONUM</span><b id="yGps">—</b></div>
+<!-- ============ 2. VATANDAŞ: ACİL DURUM BİLGİLERİM ============ -->
+<section class="scr" id="s-vk">
+  <div class="hero kirmizi"><div class="row sp"><button class="iconbtn" id="vkGeri" aria-label="Geri"><span data-ic="geri"></span></button><span class="cam">Sadece bu telefonda saklanır</span></div>
+    <div class="h2" style="margin-top:14px">Acil durum bilgilerim</div>
+    <div class="sub" style="margin-top:6px;font-size:14px">Enkaz altında kalırsan ekipler seni daha hızlı ve doğru kurtarabilsin. Hepsi isteğe bağlıdır.</div></div>
+  <div class="fld"><span class="lb">Adın soyadın</span><input class="f" id="vAd" placeholder="Ekipler sana adınla seslenebilsin" autocomplete="name"></div>
+  <div class="fld"><span class="lb">Kan grubun</span>
+    <div class="kanbtn" id="vKan"><button>0 Rh+</button><button>0 Rh−</button><button>A Rh+</button><button>A Rh−</button><button>B Rh+</button><button>B Rh−</button><button>AB Rh+</button><button>AB Rh−</button></div></div>
+  <div class="row" style="gap:10px">
+    <div class="fld" style="flex:1"><span class="lb">Yaş aralığı</span><select class="f" id="vYas"><option value="">Seç</option><option>0–12</option><option>13–17</option><option>18–40</option><option>41–64</option><option>65+</option></select></div>
+    <div class="fld" style="flex:1"><span class="lb">Hanede kaç kişi</span><select class="f" id="vKisi"><option value="">Seç</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></div>
   </div>
+  <div class="fld"><span class="lb">Kronik hastalık / sürekli ilaç</span><input class="f" id="vSaglik" placeholder="Örn. şeker hastasıyım, insülin kullanıyorum"></div>
+  <div class="fld"><span class="lb">Alerji</span><input class="f" id="vAlerji" placeholder="Örn. penisilin"></div>
+  <div class="fld"><span class="lb">Engel durumu / özel ihtiyaç</span><input class="f" id="vEngel" placeholder="Örn. tekerlekli sandalye, işitme cihazı"></div>
+  <div class="fld"><span class="lb">Yakınının telefonu</span><input class="f" id="vYakin" inputmode="tel" placeholder="05xx xxx xx xx"></div>
+  <div class="uyari amber"><span data-ic="kilit"></span><span><b>KVKK bilgilendirmesi:</b> Bu bilgiler yalnızca telefonunda saklanır ve <b>sadece sen S.O.S gönderdiğinde</b>, kurtarılman amacıyla arama kurtarma ekipleriyle paylaşılır. Sağlık bilgisi özel nitelikli kişisel veridir (6698 sayılı KVKK md. 6); vermek tamamen isteğe bağlıdır. “İyiyim” dediğinde paylaşılan bilgilerin kaldırılması istenir. Bilgilerini istediğin an Ayarlar’dan silebilirsin. T.C. kimlik numarası istenmez.</span></div>
+  <label class="check"><input type="checkbox" id="vRiza"> Yukarıdaki bilgilendirmeyi okudum. S.O.S gönderdiğimde bu bilgilerin kurtarma ekipleriyle paylaşılmasına <b>açık rıza</b> veriyorum.</label>
+  <button class="btn red" id="vKaydet">KAYDET VE DEVAM ET</button>
+  <button class="btn ghost" id="vAtla">Bilgi vermeden devam et</button>
+</section>
+
+<!-- ============ 3. EKİP KAYDI ============ -->
+<section class="scr" id="s-ek">
+  <div class="hero mavi"><div class="row sp"><button class="iconbtn" id="ekGeri" aria-label="Geri"><span data-ic="geri"></span></button><span class="cam"><span data-ic="kalkan" style="display:flex;width:14px;height:14px"></span>Ekip girişi</span></div>
+    <div class="h2" style="margin-top:14px">Arama kurtarma ekip kaydı</div>
+    <div class="sub" style="margin-top:6px;font-size:14px">Bu bölüm görevli ekiplerin haberleşmesi içindir.</div></div>
+  <div class="uyari red"><span data-ic="uyari"></span><span><b>Vatandaşsan bu bölüm sana göre değil.</b> Yardım istiyorsan geri dön ve <b>“Yardım istiyorum”</b> bölümünü kullan. Ekip odaları görev amaçlıdır; yetkisiz giriş kurtarma çalışmalarını aksatır.</span></div>
+  <div class="fld"><span class="lb">Adın soyadın</span><input class="f" id="eAd" autocomplete="name"></div>
+  <div class="fld"><span class="lb">Kurumun</span><select class="f" id="eKurum"><option value="">Seç</option><option>AFAD</option><option>AKUT</option><option>UMKE</option><option>GAME</option><option>İtfaiye</option><option>Belediye</option><option>Jandarma / JAK</option><option>Kızılay</option><option>Kayıtlı gönüllü ekip</option><option>Diğer</option></select></div>
+  <div class="fld"><span class="lb">Ekibinin adı</span><input class="f" id="eEkip" placeholder="Örn. GAME Ekip 2"></div>
+  <div class="fld"><span class="lb">Görevin</span><select class="f" id="eGorev"><option value="">Seç</option><option>Ekip lideri</option><option>Arama kurtarma</option><option>Sağlık</option><option>Lojistik</option><option>Ulaşım / sürücü</option><option>Haberleşme</option><option>Koordinasyon</option><option>Gönüllü</option></select></div>
+  <div class="fld"><span class="lb">Telefonun (isteğe bağlı)</span><input class="f" id="eTel" inputmode="tel" placeholder="Ekip arkadaşların ulaşabilsin"></div>
+  <label class="check"><input type="checkbox" id="eBeyan"> Bir arama kurtarma kurumunda ya da kayıtlı gönüllü ekipte görevli olduğumu, verdiğim bilgilerin doğru olduğunu ve afetzedelerin bilgilerini <b>yalnızca kurtarma amacıyla</b> kullanacağımı beyan ederim.</label>
+  <button class="btn blue" id="eKaydet">EKİP OLARAK GİRİŞ YAP</button>
+</section>
+
+<!-- ============ 4. AFETZEDE: YARDIM İSTE ============ -->
+<section class="scr" id="s-yardim" style="padding-bottom:20px">
+  <div class="hero kirmizi"><div class="row sp"><div><div class="sub">Afet İletişim</div><div class="h1">Yardım iste</div></div><button class="iconbtn" data-go="ayar" aria-label="Ayarlar"><span data-ic="ayar"></span></button></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:12px"><span class="cam" id="yNet"></span><span class="cam" id="yMesh"></span><span class="cam" id="yGps"></span></div></div>
+  <div class="uyari red" id="konumUyari" style="display:none"><span data-ic="pin"></span><span><b>Konumun kapalı.</b> Ekiplerin seni bulması için konumu aç. <button id="konumAcBtn" style="text-decoration:underline;font-weight:800;color:inherit;padding:0">Konumu aç</button></span></div>
   <div class="soswrap">
-    <button class="sosbig" id="sosBig"><span class="ring" id="sosRing"></span><b>S.O.S</b><small id="sosAlt">3 saniye basılı tut</small></button>
-    <div class="sub" id="sosAcik" style="text-align:center;max-width:290px;line-height:1.45;font-weight:500">Konumun hem internetten hem de yakındaki telefonlar üzerinden <b>tüm kurtarma ekiplerine</b> gider.</div>
+    <button class="sosbig" id="sosBig"><b>S.O.S</b><small id="sosAlt">3 saniye basılı tut</small></button>
+    <div class="sub" id="sosAcik" style="text-align:center;max-width:300px;line-height:1.45;font-weight:500;font-size:14px">Konumun ve acil bilgilerin hem internetten hem de yakındaki telefonlar üzerinden <b>tüm kurtarma ekiplerine</b> gider.</div>
   </div>
-  <div class="lb">DURUMUM</div>
+  <div class="uyari green" id="yDurum" style="display:none"></div>
+  <div class="lb">Durumum</div>
   <div class="chips" id="durum">
     <button class="chip" data-d="Enkaz altındayım">Enkaz altındayım</button>
     <button class="chip" data-d="Yaralıyım">Yaralıyım</button>
     <button class="chip" data-d="Yanımda başkası var">Yanımda başkası var</button>
+    <button class="chip" data-d="Nefes almakta zorlanıyorum">Nefes darlığı</button>
     <button class="chip" data-d="Su / ilaç lazım">Su / ilaç lazım</button>
     <button class="chip" data-d="Mahsur kaldım">Mahsur kaldım</button>
   </div>
-  <div class="grid3">
-    <button class="tool" id="konumBtn">Konum gönder</button>
-    <button class="tool" id="dudukBtn">Düdük</button>
-    <button class="tool" id="fenerBtn">El feneri</button>
+  <div class="tools">
+    <button class="tool" id="konumBtn"><span class="ic mini blue" data-ic="pin"></span>Konum gönder</button>
+    <button class="tool" id="dudukBtn"><span class="ic mini red" data-ic="ses"></span><span id="dudukT">Düdük</span></button>
+    <button class="tool" id="fenerBtn"><span class="ic mini" style="background:var(--amberbg);color:var(--amber)" data-ic="fener"></span><span id="fenerT">El feneri</span></button>
   </div>
-  <div class="info green" id="yDurum" style="display:none"></div>
-  <button class="btn ghost" id="smsBtn" style="display:none">SMS / WhatsApp ile de gönder</button>
-  <button class="btn green" id="iyiyimBtn" style="display:none">İYİYİM · S.O.S'i kapat</button>
+  <button class="card li" data-go="vk" style="border-radius:20px"><span class="mini red" data-ic="kalp"></span><span style="flex:1"><span class="t">Acil durum bilgilerim</span><span class="s" id="yBilgi">Eklenmedi · kan grubu, sağlık, yakının</span></span><span data-ic="ileri" style="display:flex;color:var(--muted)"></span></button>
+  <button class="btn ghost" id="smsBtn" style="display:none"><span data-ic="mesaj"></span>SMS / WhatsApp ile de gönder</button>
+  <button class="btn green" id="iyiyimBtn" style="display:none"><span data-ic="tik"></span>İYİYİM · S.O.S'i kapat</button>
 </section>
 
-<!-- 3. EKİP GİRİŞİ -->
-<section class="scr" id="s-giris">
-  <div class="row"><button class="iconbtn" id="girisGeri" aria-label="Geri"><span data-ic="geri"></span></button><div class="h1">Ekip girişi</div></div>
-  <label><span class="lb">ADIN SOYADIN</span><input class="f" id="gAd" placeholder="Örn. Özdemir Altuntaş" style="margin-top:6px"></label>
-  <label><span class="lb">EKİBİN / KURUMUN</span><input class="f" id="gEkip" placeholder="Örn. GAME Ekip 2" style="margin-top:6px"></label>
-  <div class="info blue">Ortak odalar tüm ekiplere açıktır. Kendi ekibinle şifreli oda kurup sadece şifreyi bilenlerle konuşabilirsin.</div>
-  <div style="flex:1"></div>
-  <button class="btn blue" id="girisBtn">GİRİŞ YAP</button>
-</section>
-
-<!-- 4. EKİP: ODALAR -->
+<!-- ============ 5. EKİP: ODALAR ============ -->
 <section class="scr" id="s-odalar">
-  <div class="row sp"><div><div class="sub" id="oKim"></div><div class="h1">Odalar</div></div><button class="badge" data-go="sos" id="oSosSay">0 S.O.S</button></div>
-  <button class="info red" id="oYakin" data-go="sos" style="display:none;text-align:left;font-size:14px;font-weight:700"></button>
-  <div class="lb">ORTAK ODALAR · TÜM EKİPLER</div>
-  <div class="list" id="ortakList"></div>
-  <div class="lb" style="margin-top:4px">EKİP ODALARI · ŞİFRELİ</div>
-  <div class="list" id="sifreliList"></div>
-  <button class="btn dash" id="odaKurBtn">+ Şifreli ekip odası kur / katıl</button>
+  <div class="hero mavi"><div class="row sp"><div style="min-width:0"><div class="sub" id="oKim"></div><div class="h1">Odalar</div></div><button class="badge" data-go="sos" id="oSosSay">0 S.O.S</button></div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:12px"><span class="cam" id="oNet"></span><span class="cam" id="oMesh"></span><span class="cam" id="oKisi"></span></div></div>
+  <button class="uyari red" id="oYakin" data-go="sos" style="display:none;text-align:left;width:100%"></button>
+  <div class="seg" id="oSeg"><button data-s="gorev" class="on">Görev odaları</button><button data-s="kanal">Kanal 1–100</button><button data-s="ekip">Ekip odaları</button></div>
+  <div id="oGorev" class="gorevler"></div>
+  <div id="oKanal" class="kanallar" style="display:none"></div>
+  <div id="oEkip" class="col" style="display:none">
+    <div class="uyari blue"><span data-ic="kilit"></span><span>Ekip odaları <b>şifreli ve yönetici onaylıdır</b>. Şifreyi bilen katılım ister, yönetici onaylar. Diğer ekiplerle görev odalarında ya da kanallarda buluşabilirsin.</span></div>
+    <div class="list" id="ekipList"></div>
+    <div class="row"><button class="btn blue" id="odaKurBtn" style="flex:1"><span data-ic="arti"></span>Oda kur</button><button class="btn ghost" id="odaKatilBtn" style="flex:1"><span data-ic="kilit"></span>Katıl</button></div>
+  </div>
 </section>
 
-<!-- 5. ODA İÇİ -->
-<section class="scr" id="s-oda" style="gap:10px">
-  <div class="row"><button class="iconbtn" data-go="odalar" aria-label="Geri"><span data-ic="geri"></span></button>
-    <div style="flex:1;min-width:0"><div class="h1" id="odaAd" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="sub" id="odaAlt"></div></div></div>
+<!-- ============ 6. ODA İÇİ ============ -->
+<section class="scr" id="s-oda" style="gap:8px;padding-bottom:12px">
+  <div class="odabas"><button class="iconbtn" data-go="odalar" aria-label="Geri" style="box-shadow:none"><span data-ic="geri"></span></button>
+    <span class="ic" id="odaIc" style="width:40px;height:40px;border-radius:13px;color:#fff"></span>
+    <div style="flex:1;min-width:0"><div id="odaAd" style="font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div class="sub" id="odaAlt" style="font-size:12px"></div></div>
+    <button class="iconbtn" id="uyeBtn" aria-label="Kişiler ve davet" style="box-shadow:none"><span data-ic="kisiler"></span></button></div>
+  <button class="uyari amber" id="istekBar" style="display:none;width:100%;text-align:left;margin-top:8px"></button>
   <div class="msgs" id="msgs"></div>
-  <button class="ptt" id="ptt">BAS · KONUŞ</button>
-  <div class="yaz"><input class="f" id="msgIn" placeholder="Mesaj yaz…" enterkeyhint="send"><button class="gonder" id="msgGonder" aria-label="Gönder"><span data-ic="gonder"></span></button></div>
-  <label class="row sub" style="gap:8px"><input type="checkbox" id="duyuruMu"> Duyuru olarak gönder (kırmızı, herkes görür)</label>
+  <div class="bekle" id="odaBekle" style="display:none"><span class="ic" data-ic="saat"></span><div class="h1" style="font-size:20px">Yönetici onayı bekleniyor</div><div class="sub" style="font-size:14px;font-weight:500;line-height:1.5">Katılım isteğin odanın yöneticisine iletildi. Onaylanınca mesajlar burada görünür.</div></div>
+  <div id="odaAlt2" class="col" style="gap:8px">
+    <button class="ptt" id="ptt"><span data-ic="mik"></span><span id="pttT">BAS · KONUŞ</span></button>
+    <div class="yaz"><button class="yazbtn" id="fotoBtn" aria-label="Fotoğraf gönder"><span data-ic="kamera"></span></button><input class="f" id="msgIn" placeholder="Mesaj yaz…" enterkeyhint="send"><button class="yazbtn gon" id="msgGonder" aria-label="Gönder"><span data-ic="gonder"></span></button></div>
+    <label class="check" style="font-size:13px"><input type="checkbox" id="duyuruMu" style="width:18px;height:18px"> Duyuru olarak gönder (kırmızı, herkes fark eder)</label>
+  </div>
+  <input type="file" id="fotoIn" accept="image/*" style="display:none">
 </section>
 
-<!-- 6. EKİP: GELEN S.O.S -->
+<!-- ============ 7. EKİP: S.O.S ============ -->
 <section class="scr" id="s-sos">
-  <div class="row sp"><div><div class="sub">Afetzedelerden gelen çağrılar</div><div class="h1">S.O.S</div></div><span class="badge" id="sSay">0 AÇIK</span></div>
-  <div id="sosList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="hero kirmizi"><div class="row sp"><div><div class="sub">Afetzedelerden gelen çağrılar</div><div class="h1">Yardım çağrıları</div></div><span class="badge" id="sSay">0 AÇIK</span></div></div>
+  <div class="seg iki" id="sSeg"><button data-s="acik" class="on">Açık</button><button data-s="kapali">Kurtarılan</button></div>
+  <div id="sosList" class="col"></div>
 </section>
 
-<!-- 7. HARİTA -->
+<!-- ============ 8. HARİTA ============ -->
 <section class="scr" id="s-harita">
-  <div class="h1">Harita</div>
+  <div class="hero mavi"><div class="h1">Harita</div><div class="sub">Çağrılar ve ekipler · konumlar Bluetooth üzerinden de gelir</div></div>
   <div id="map"></div>
-  <div class="card row" style="padding:12px;justify-content:space-around;font-size:13px;font-weight:800"><span style="color:var(--navy)">● Sen</span><span style="color:var(--red)">● S.O.S</span><span style="color:#059669">● Üstlenildi</span></div>
+  <div class="card row" style="padding:12px;justify-content:space-around;font-size:12.5px;font-weight:800"><span style="color:#2563EB">● Sen</span><span style="color:#0EA5E9">● Ekipler</span><span style="color:#E5352B">● S.O.S</span><span style="color:#059669">● Üstlenildi</span></div>
 </section>
 
-<!-- 8. AYARLAR -->
+<!-- ============ 9. EKİP: KİŞİLER ============ -->
+<section class="scr" id="s-kisiler">
+  <div class="hero mavi"><div class="h1">Yakındaki ekipler</div><div class="sub">Bluetooth ve Wi-Fi ile görülen ekip üyeleri</div></div>
+  <div class="list" id="kisiList"></div>
+</section>
+
+<!-- ============ 10. AYARLAR ============ -->
 <section class="scr" id="s-ayar">
-  <div class="row"><button class="iconbtn" id="ayarGeri" aria-label="Geri"><span data-ic="geri"></span></button><div class="h1">Ayarlar</div></div>
-  <div class="lb">GÖRÜNÜM</div>
-  <div class="seg"><button data-tema="acik">Açık</button><button data-tema="koyu">Koyu</button></div>
-  <label><span class="lb">ADIN</span><input class="f" id="aAd" style="margin-top:6px"></label>
-  <label id="aEkipL"><span class="lb">EKİBİN</span><input class="f" id="aEkip" style="margin-top:6px"></label>
-  <label><span class="lb">ACİL DURUM KİŞİSİ (telefon)</span><input class="f" id="aTel" inputmode="tel" placeholder="05xx xxx xx xx" style="margin-top:6px"></label>
-  <button class="btn blue" id="aKaydet">KAYDET</button>
-  <button class="btn ghost" id="aMesh">Şebekesiz mod: —</button>
-  <button class="btn ghost" id="aRol">Rolü değiştir</button>
-  <button class="btn ghost" id="apkBtn">Android uygulamasını indir (APK)</button>
-  <div class="info blue"><b>Sıradaki güncellemeler:</b> internet üzerinden tüm ekiplere canlı iletim (sunucu) ve sesli telsiz (kendi Oracle sunucumuz, sınırsız).</div>
+  <div class="hero" id="ayarHero"><div class="row"><button class="iconbtn" id="ayarGeri" aria-label="Geri"><span data-ic="geri"></span></button><div class="h1">Ayarlar</div></div></div>
+  <div class="lb">Görünüm</div>
+  <div class="seg iki" id="temaSeg"><button data-tema="acik">Açık</button><button data-tema="koyu">Koyu</button></div>
+  <div class="list">
+    <button class="li" id="aProfil"><span class="mini blue" data-ic="kisi"></span><span style="flex:1"><span class="t" id="aProfilT">Bilgilerim</span><span class="s" id="aProfilS"></span></span><span data-ic="ileri" style="display:flex;color:var(--muted)"></span></button>
+    <button class="li" id="aMesh"><span class="mini blue" data-ic="bt"></span><span style="flex:1"><span class="t">Şebekesiz mod</span><span class="s" id="aMeshS"></span></span></button>
+    <button class="li" id="aKonum"><span class="mini green" data-ic="pin"></span><span style="flex:1"><span class="t">Konum</span><span class="s" id="aKonumS"></span></span></button>
+    <button class="li" id="apkBtn"><span class="mini" data-ic="indir"></span><span style="flex:1"><span class="t" id="apkT">Android uygulamasını indir</span><span class="s">Şebekesiz mod ve el feneri için</span></span></button>
+    <button class="li" id="aRol"><span class="mini" data-ic="degis"></span><span style="flex:1"><span class="t">Rolü değiştir</span><span class="s">Vatandaş / ekip</span></span></button>
+    <button class="li" id="aSil"><span class="mini red" data-ic="sil"></span><span style="flex:1"><span class="t" style="color:var(--red)">Kişisel bilgilerimi sil</span><span class="s">Acil durum bilgileri, ad, telefon</span></span></button>
+  </div>
+  <div class="uyari blue"><span data-ic="bilgi"></span><span><b>Sıradaki güncellemeler:</b> internet üzerinden tüm ekiplere canlı iletim (sunucu) ve sesli telsiz (kendi Oracle sunucumuz, sınırsız).</span></div>
   <div class="ver" id="ver"></div>
 </section>
 
 <!-- Alt menü (ekip) -->
 <nav id="nav">
   <button data-go="odalar"><span data-ic="oda"></span>Odalar</button>
-  <button data-go="sos"><span data-ic="radar"></span><span>S.O.S<span class="n" id="navSos" style="display:none"></span></span></button>
-  <button data-go="harita"><span data-ic="pin"></span>Harita</button>
+  <button data-go="sos"><span data-ic="radar"></span>S.O.S<span class="n" id="navSos" style="display:none"></span></button>
+  <button data-go="harita"><span data-ic="harita"></span>Harita</button>
+  <button data-go="kisiler"><span data-ic="kisiler"></span>Ekipler</button>
   <button data-go="ayar"><span data-ic="ayar"></span>Ayarlar</button>
 </nav>
 
-<!-- Şifreli oda kur / katıl -->
+<!-- Ekip odası kur / katıl -->
 <div class="over" id="odaOver"><div class="sheet">
-  <div class="h1">Şifreli ekip odası</div>
-  <div class="sub" style="line-height:1.45">Aynı oda adı ve şifreyi giren herkes aynı odada buluşur. Mesajlar şifreyle kilitlenir; şifreyi bilmeyen telefonlar sadece taşır, okuyamaz.</div>
-  <label><span class="lb">ODA ADI</span><input class="f" id="odaAdIn" placeholder="Örn. GAME Ekip 2" style="margin-top:6px"></label>
-  <label><span class="lb">ŞİFRE</span><input class="f" id="odaSifreIn" type="password" placeholder="En az 4 karakter" style="margin-top:6px"></label>
-  <button class="btn blue" id="odaKaydet">ODAYA GİR</button>
-  <button class="btn ghost" id="odaIptal">Vazgeç</button>
+  <div class="h1" id="odaOverT">Ekip odası kur</div>
+  <div class="sub" id="odaOverS" style="line-height:1.5;font-size:14px;font-weight:500"></div>
+  <div class="fld"><span class="lb">Oda adı</span><input class="f" id="odaAdIn" placeholder="Örn. GAME Ekip 2"></div>
+  <div class="fld"><span class="lb">Şifre</span><input class="f" id="odaSifreIn" type="password" placeholder="En az 4 karakter"></div>
+  <button class="btn blue" id="odaKaydet">TAMAM</button>
+  <button class="btn ghost" data-kapat="odaOver">Vazgeç</button>
 </div></div>
 
-<!-- Gelen S.O.S alarmı (ekip) -->
-<div class="alarm" id="alarm">
-  <div style="font-size:15px;font-weight:800;opacity:.9">YAKINDA YARDIM İSTEYEN VAR</div>
-  <div style="font-size:64px;font-weight:900;letter-spacing:3px">S.O.S</div>
-  <div id="alarmT" style="font-size:18px;font-weight:700"></div>
-  <button class="btn" id="alarmGor" style="background:#fff;color:#B91C1C">GÖR</button>
-  <button class="btn" id="alarmKapat" style="background:rgba(255,255,255,.18);color:#fff">Kapat</button>
+<!-- Oda kişileri / davet / onay -->
+<div class="over" id="uyeOver"><div class="sheet">
+  <div class="row sp"><div class="h1" id="uyeT">Odadakiler</div><button class="iconbtn" data-kapat="uyeOver" aria-label="Kapat"><span data-ic="x"></span></button></div>
+  <div id="istekKutu" class="col"></div>
+  <div class="lb">Odada</div>
+  <div class="list" id="uyeList"></div>
+  <div class="lb">Odaya davet et · yakındaki ekipler</div>
+  <div class="list" id="davetList"></div>
+</div></div>
+
+<!-- Kişi işlemleri -->
+<div class="over" id="kisiOver"><div class="sheet">
+  <div class="row"><span class="av" id="kAv"></span><div style="flex:1;min-width:0"><div class="h1" id="kAd" style="font-size:20px"></div><div class="sub" id="kAlt"></div></div><button class="iconbtn" data-kapat="kisiOver" aria-label="Kapat"><span data-ic="x"></span></button></div>
+  <div class="row"><button class="sm" id="kDurt" style="background:var(--amberbg);color:var(--ambertx);padding:16px"><span data-ic="el"></span>Dürt</button><button class="sm" id="kCagir" style="background:var(--redbg);color:var(--redtx);padding:16px"><span data-ic="zil"></span>Çağır</button></div>
+  <div class="row"><button class="sm" id="kDavet" style="background:var(--bluebg);color:var(--bluetx);padding:16px"><span data-ic="davet"></span>Odama davet et</button><button class="sm" id="kHarita" style="background:var(--greenbg);color:var(--greentx);padding:16px"><span data-ic="pin"></span>Konumu</button></div>
+  <button class="btn ghost" id="kYonetici" style="display:none"><span data-ic="kalkan"></span>Oda yöneticisi yap</button>
+</div></div>
+
+<!-- Gelen S.O.S alarmı -->
+<div class="tam kirmizi" id="alarm">
+  <div class="halka"><span data-ic="sos"></span></div>
+  <div style="font-size:14px;font-weight:800;opacity:.9;letter-spacing:1px">YAKINDA YARDIM İSTEYEN VAR</div>
+  <div style="font-size:48px;font-weight:900;letter-spacing:3px">S.O.S</div>
+  <div id="alarmT" style="font-size:17px;font-weight:700;line-height:1.4"></div>
+  <button class="btn" id="alarmGor" style="background:#fff;color:#B3121F">ÇAĞRIYI GÖR</button>
+  <button class="btn" data-kapat="alarm" style="background:rgba(255,255,255,.18);color:#fff">Kapat</button>
 </div>
 
+<!-- Gelen özel çağrı / davet -->
+<div class="tam mavi" id="cagri">
+  <div class="halka"><span data-ic="zil" id="cagriIc"></span></div>
+  <div id="cagriUst" style="font-size:14px;font-weight:800;opacity:.9;letter-spacing:1px">ÖZEL ÇAĞRI</div>
+  <div id="cagriAd" style="font-size:30px;font-weight:900"></div>
+  <div id="cagriT" style="font-size:16px;font-weight:600;opacity:.92;line-height:1.4"></div>
+  <button class="btn" id="cagriGit" style="background:#fff;color:#1E3A8A">ODAYA GİT</button>
+  <button class="btn" data-kapat="cagri" style="background:rgba(255,255,255,.18);color:#fff">Sonra</button>
+</div>
+
+<div class="foto" id="fotoBak"><img id="fotoImg" alt="Fotoğraf"></div>
 <div class="toast" id="toast"></div>
 </div>
-<script src="app.js?v=0.3.1"></script>
+<script src="app.js?v=0.4.0"></script>
 </body>
 </html>
