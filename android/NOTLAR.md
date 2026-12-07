@@ -1,7 +1,6 @@
-Afet İletişim Android 0.1.0 — ilk sürüm
+Afet İletişim Android 0.2.0
 
-- Web uygulamasını içinde açar; web'e gelen yenilikler APK'ya anında yansır
-- İnternet yokken uygulamanın içindeki kopya açılır
-- Konum izni, SMS / WhatsApp ile S.O.S paylaşma, düdük ve titreşim
-- Uygulama içi güncelleme: yeni APK çıkınca "Güncelle" penceresi açılır
-
+- ŞEBEKESİZ MOD artık gerçekten çalışıyor: Bluetooth + Wi-Fi ile yakındaki Afet İletişim telefonlarını bulur ve otomatik bağlanır
+- S.O.S, ihtiyaç ve duyurular internet olmadan telefondan telefona gider; her telefon ileriye aktarır (köprü)
+- Yakında S.O.S gelince ekranda kırmızı uyarı çıkar ve telefon titrer
+- İnternet giderse şebekesiz mod kendiliğinden açılır

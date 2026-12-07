@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=0.1.1">
+<link rel="stylesheet" href="style.css?v=0.2.0">
 </head>
 <body>
 <div class="app">
@@ -23,7 +23,7 @@
   <button class="sosbtn" data-go="sos">S.O.S</button>
   <button class="bt" id="joinBtn">Kanala Katıl</button>
 </header>
-<div class="strip" id="btStrip" hidden><span>ŞEBEKESİZ MOD AÇIK · Bluetooth + Wi-Fi</span><span>Android sürümünde</span></div>
+<div class="strip" id="btStrip" hidden><span>ŞEBEKESİZ MOD AÇIK · Bluetooth + Wi-Fi</span><span id="btStripT">telefon aranıyor…</span></div>
 
 <main>
 
@@ -160,8 +160,8 @@
   <div class="small">S.O.S gönderince bu numaraya SMS hazırlanır. Boş bırakırsan kimi seçeceğini telefon sorar.</div>
   <button class="big org" id="setSave" style="font-size:18px;padding:14px">KAYDET</button>
   <div class="cd small" style="padding:12px;line-height:1.5">
-    <b style="color:var(--text)">Bu sürümde çalışanlar:</b> S.O.S hazırlama (konumlu), SMS / WhatsApp ile gönderme, düdük sesi, ihtiyaç bildirme, duyurular, harita.<br>
-    <b style="color:var(--text)">Sıradaki güncellemeler:</b> ekipler arası canlı paylaşım (sunucu), sesli telsiz, Bluetooth ile şebekesiz iletişim (Android).
+    <b style="color:var(--text)">Bu sürümde çalışanlar:</b> S.O.S (konumlu), SMS / WhatsApp ile gönderme, düdük, ihtiyaç, duyurular, harita, <b>Bluetooth + Wi-Fi ile şebekesiz paylaşım (Android)</b>.<br>
+    <b style="color:var(--text)">Sıradaki güncellemeler:</b> internet üzerinden canlı paylaşım (sunucu), sesli telsiz.
   </div>
   <button class="big org" id="apkBtn" style="font-size:17px;padding:13px">ANDROID UYGULAMASINI İNDİR (APK)</button>
   <div class="ver" id="ver"></div>
@@ -178,7 +178,14 @@
 </nav>
 
 <div class="toast" id="toast"></div>
+<div id="alarm" style="display:none;position:absolute;inset:0;z-index:60;background:rgba(14,17,21,.92);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center">
+  <div style="width:130px;height:130px;border-radius:50%;background:linear-gradient(#F0453E,#B81E19);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;box-shadow:0 0 40px rgba(240,69,62,.7)">S.O.S</div>
+  <div class="h1">YAKINDA S.O.S VAR</div>
+  <div id="alarmT" style="font-size:17px;font-weight:700;color:#FFC2BE"></div>
+  <button class="big red" id="alarmGor">GÖR</button>
+  <button class="bt" id="alarmKapat" style="padding:14px 30px">Kapat</button>
 </div>
-<script src="app.js?v=0.1.1"></script>
+</div>
+<script src="app.js?v=0.2.0"></script>
 </body>
 </html>

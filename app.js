@@ -1,6 +1,6 @@
 /* Afet İletişim — web sürümü */
 'use strict';
-var VERSION = '0.1.1';
+var VERSION = '0.2.0';
 var ANDROID = !!window.AfetAndroid;
 
 /* ---------- İkonlar (çizgi SVG, resim yok) ---------- */
@@ -125,11 +125,9 @@ $('spkBtn').onclick = function () { toast('Sesli konuşma sonraki güncellemede'
 
 /* ---------- Şebekesiz mod ---------- */
 $('btTile').onclick = function () {
-  st.bt = !st.bt;
-  $('btTile').classList.toggle('on', st.bt);
-  $('btStrip').hidden = !st.bt;
-  $('tBt').textContent = st.bt ? 'Açık' : 'Bluetooth + Wi-Fi';
-  if (st.bt) toast('Bluetooth ile şebekesiz iletişim Android uygulamasında çalışacak');
+  if (!ANDROID) { toast('Şebekesiz mod sadece Android uygulamasında çalışır'); return; }
+  if (!MESH) { toast('Uygulamayı güncelle: Ayarlar > Güncellemeleri kontrol et'); return; }
+  if (st.meshOn) { meshDurdur(); save('meshPref', false); } else { meshBaslat(); save('meshPref', true); }
 };
 
 /* ---------- Düdük (yüksek, kesik ses — enkazda duyulsun) ---------- */
@@ -182,9 +180,11 @@ $('sendSos').onclick = function () {
   $('sendSos').textContent = 'KONUM ALINIYOR...';
   vib([200, 100, 200]);
   getPos(function (p) {
-    var s = { id: Date.now(), t: Date.now(), durum: durum, kisi: kisi, yer: $('yer').value.trim(), not: $('not').value.trim(),
+    var s = { id: yeniId(), t: Date.now(), dev: DEV, durum: durum, kisi: kisi, yer: $('yer').value.trim(), not: $('not').value.trim(),
       lat: p ? p.lat : null, lng: p ? p.lng : null, acc: p ? p.acc : null, acik: true, ustlenen: '' };
     st.sos.unshift(s); save('sos', st.sos);
+    if (MESH && !st.meshOn) meshBaslat();
+    yay('sos', s);
     aktifSos = s; save('aktifSos', s);
     $('sendSos').textContent = 'S.O.S GÖNDER';
     sosScreen(); counts();
@@ -198,7 +198,8 @@ function sosScreen() {
     $('sosInfo').innerHTML = (aktifSos.lat
       ? 'Konumun eklendi (±' + aktifSos.acc + ' m).<br>'
       : '<span style="color:#FF6A63">Konum alınamadı — konum iznini aç.</span><br>') +
-      'Aşağıdaki turuncu butonla SMS veya WhatsApp ile gönder.<br>Ekiplere canlı iletim sonraki güncellemede.';
+      (st.meshOn ? '<b style="color:#6CB2FF">Bluetooth/Wi-Fi ile yakındaki ' + st.peers + ' telefona gönderildi, onlar da ileriye aktarır.</b><br>' : '') +
+      'İstersen turuncu butonla SMS veya WhatsApp ile de gönder.';
   }
 }
 $('shareSos').onclick = function () {
@@ -215,7 +216,7 @@ function smsAc(t) {
 }
 $('cancelSos').onclick = function () {
   if (aktifSos) {
-    st.sos.forEach(function (s) { if (s.id === aktifSos.id) s.acik = false; });
+    st.sos.forEach(function (s) { if (s.id === aktifSos.id) { s.acik = false; yay('sos', s); } });
     save('sos', st.sos);
   }
   aktifSos = null; save('aktifSos', null); stopWhistle();
@@ -230,7 +231,7 @@ function drawSos() {
   var acik = st.sos.filter(function (s) { return s.acik; });
   $('sosCount').textContent = acik.length + ' AÇIK';
   if (!st.sos.length) {
-    $('sosList').innerHTML = '<div class="empty">Henüz S.O.S çağrısı yok.<br>Ekiplere canlı çağrı akışı sonraki güncellemede gelecek.</div>';
+    $('sosList').innerHTML = '<div class="empty">Henüz S.O.S çağrısı yok.<br>Şebekesiz mod açıkken yakındaki telefonlardan gelen çağrılar burada görünür.</div>';
     return;
   }
   $('sosList').innerHTML = st.sos.slice(0, 30).map(function (s) {
@@ -241,12 +242,12 @@ function drawSos() {
       '<button class="sm" data-claim="' + s.id + '" style="flex:1;color:' + (s.ustlenen ? '#fff' : '#1A0E05') + ';background:' + (s.ustlenen ? 'linear-gradient(#2DB067,#177A42)' : 'linear-gradient(#FF9A4D,#E2600F)') + ';border-bottom:3px solid rgba(0,0,0,.4)">' + (s.ustlenen ? '✓ Üstlendin' : 'Üstlen') + '</button>' +
       (s.lat ? '<button class="sm bt" data-yol="' + s.id + '" style="flex:1">Yol tarifi</button>' : '') + '</div>' : '';
     return '<div class="cd item"><div class="hd"><b style="font-size:16px">' + esc(s.durum.join(', ') || 'Yardım lazım') + ' · ' + s.kisi + ' kişi</b>' + tag + '</div>' +
-      '<div class="small">' + esc(s.yer || 'Yer belirtilmedi') + ' · ' + ago(s.t) + (s.not ? '<br>' + esc(s.not) : '') + '</div>' + btns + '</div>';
+      '<div class="small">' + (s.dev === DEV ? 'Senin çağrın · ' : '') + esc(s.yer || 'Yer belirtilmedi') + mesafe(s) + ' · ' + ago(s.t) + (s.ustlenen ? '<br><span style="color:#4FD08A;font-weight:800">● ' + esc(s.ustlenen) + ' üstlendi</span>' : '') + (s.not ? '<br>' + esc(s.not) : '') + '</div>' + btns + '</div>';
   }).join('');
 }
 $('sosList').addEventListener('click', function (e) {
   var c = e.target.closest('[data-claim]'), y = e.target.closest('[data-yol]');
-  if (c) { st.sos.forEach(function (s) { if (String(s.id) === c.dataset.claim) s.ustlenen = s.ustlenen ? '' : (st.ayar.ekip || 'Ekibim'); }); save('sos', st.sos); drawSos(); counts(); }
+  if (c) { st.sos.forEach(function (s) { if (String(s.id) === c.dataset.claim) { s.ustlenen = s.ustlenen ? '' : (st.ayar.ekip || st.ayar.ad || 'Bir ekip'); yay('sos', s); } }); save('sos', st.sos); drawSos(); counts(); }
   if (y) { var s = st.sos.filter(function (x) { return String(x.id) === y.dataset.yol; })[0]; if (s) disAc('https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng); }
 });
 
@@ -255,7 +256,8 @@ document.querySelectorAll('#needs .bt').forEach(function (b) {
   b.onclick = function () {
     var tur = b.textContent; vib(20);
     getPos(function (p) {
-      st.needs.unshift({ id: Date.now(), t: Date.now(), tur: tur, lat: p ? p.lat : null, lng: p ? p.lng : null, karsilandi: false });
+      var yn = { id: yeniId(), t: Date.now(), dev: DEV, tur: tur, lat: p ? p.lat : null, lng: p ? p.lng : null, karsilandi: false };
+      st.needs.unshift(yn); yay('need', yn);
       save('needs', st.needs); drawNeeds(); counts();
       toast(tur + ' ihtiyacı bildirildi' + (p ? ' · konum eklendi' : ''));
     });
@@ -271,7 +273,7 @@ function drawNeeds() {
 }
 $('needList').addEventListener('click', function (e) {
   var b = e.target.closest('[data-ok]'); if (!b) return;
-  st.needs.forEach(function (n) { if (String(n.id) === b.dataset.ok) n.karsilandi = true; });
+  st.needs.forEach(function (n) { if (String(n.id) === b.dataset.ok) { n.karsilandi = true; yay('need', n); } });
   save('needs', st.needs); drawNeeds(); counts();
 });
 
@@ -280,7 +282,8 @@ var ANN = { onemli: ['ÇOK ÖNEMLİ', '#FF9C97', '#3A1212', '#7A2A26'], ekip: ['
 $('annNew').onclick = function () { var f = $('annForm'); f.style.display = f.style.display === 'flex' ? 'none' : 'flex'; };
 $('annSave').onclick = function () {
   var m = $('annText').value.trim(); if (!m) { toast('Duyuru metni yaz'); return; }
-  st.ann.unshift({ id: Date.now(), t: Date.now(), tur: $('annKind').value, metin: m, yazan: st.ayar.ad || 'Ben' });
+  var ya = { id: yeniId(), t: Date.now(), dev: DEV, tur: $('annKind').value, metin: m, yazan: st.ayar.ad || 'Ben' };
+  st.ann.unshift(ya); yay('ann', ya);
   save('ann', st.ann); $('annText').value = ''; $('annForm').style.display = 'none'; drawAnn(); counts(); toast('Duyuru yayınlandı');
 };
 function drawAnn() {
@@ -351,6 +354,80 @@ function counts() {
   $('tAnn').textContent = st.ann.length ? st.ann.length + ' duyuru' : 'Duyuru yok';
 }
 
+/* ---------- Şebekesiz mod: Bluetooth + Wi-Fi (Android, Google Nearby) ---------- */
+var MESH = ANDROID && typeof AfetAndroid.meshStart === 'function';
+var DEV = load('dev', null);
+if (!DEV) { DEV = 'd' + Math.random().toString(36).slice(2, 10); save('dev', DEV); }
+st.peers = 0; st.meshOn = false;
+var sayac = 0;
+function yeniId() { sayac++; return DEV + '-' + Date.now() + '-' + sayac; }
+function dizi(k) { return k === 'sos' ? st.sos : k === 'need' ? st.needs : k === 'ann' ? st.ann : null; }
+function anahtar(k) { return k === 'sos' ? 'sos' : k === 'need' ? 'needs' : 'ann'; }
+/* Yerel değişikliği yakındaki telefonlara yay */
+function yay(k, d) {
+  d.u = Date.now();
+  if (MESH && st.meshOn && st.peers) AfetAndroid.meshSend(JSON.stringify({ k: k, d: d, ttl: 8 }), '');
+}
+function meshBaslat() { AfetAndroid.meshStart(st.ayar.ad || 'Afet'); }
+function meshDurdur() { AfetAndroid.meshStop(); }
+function meshUi() {
+  $('btStrip').hidden = !st.meshOn;
+  $('btStripT').textContent = st.peers ? st.peers + ' telefon bağlı' : 'telefon aranıyor…';
+  $('btTile').classList.toggle('on', st.meshOn);
+  $('tBt').textContent = st.meshOn ? (st.peers ? 'Açık · ' + st.peers + ' telefon' : 'Açık · aranıyor') : 'Bluetooth + Wi-Fi';
+}
+function ekranYenile() {
+  counts();
+  if (cur === 'liste') drawSos(); if (cur === 'ihtiyac') drawNeeds(); if (cur === 'duyuru') drawAnn();
+  if (cur === 'harita' && map) mapCiz();
+}
+/* Gelen paketi işle: yeni ya da daha güncelse kaydet, sonra diğer telefonlara aktar (köprü) */
+function al(p, kimden) {
+  var arr = dizi(p.k), d = p.d;
+  if (!arr || !d || !d.id) return;
+  var i = -1, yeni = false;
+  for (var j = 0; j < arr.length; j++) { if (arr[j].id === d.id) { i = j; break; } }
+  if (i < 0) { arr.unshift(d); yeni = true; }
+  else if ((d.u || 0) > (arr[i].u || 0)) { arr[i] = d; }
+  else return;
+  arr.sort(function (a, b) { return b.t - a.t; });
+  if (arr.length > 300) arr.length = 300;
+  save(anahtar(p.k), arr);
+  if ((p.ttl || 0) > 1 && st.peers > 1) AfetAndroid.meshSend(JSON.stringify({ k: p.k, d: d, ttl: p.ttl - 1 }), kimden || '');
+  if (yeni && p.k === 'sos' && d.acik && d.dev !== DEV) sosAlarm(d);
+  else if (yeni && p.k === 'ann') { toast('Yeni duyuru: ' + d.metin.slice(0, 60)); vib(200); }
+  else if (yeni && p.k === 'need') toast('Yeni ihtiyaç: ' + d.tur);
+  ekranYenile();
+}
+window.afetMesh = {
+  onPeers: function (n, acik) { st.peers = n; st.meshOn = acik; meshUi(); },
+  onPeer: function (id) {
+    /* Yeni bağlanan telefona elimizdeki son kayıtları gönder */
+    [['sos', st.sos], ['need', st.needs], ['ann', st.ann]].forEach(function (x) {
+      x[1].slice(0, 60).forEach(function (d) { AfetAndroid.meshSendTo(JSON.stringify({ k: x[0], d: d, ttl: 8 }), id); });
+    });
+  },
+  onMsg: function (s, kimden) { try { al(JSON.parse(s), kimden); } catch (e) {} },
+  onStatus: function (t) { toast(t); }
+};
+function mesafe(s) {
+  if (!st.pos || !s.lat) return '';
+  var R = 6371000, r = Math.PI / 180, a = (s.lat - st.pos.lat) * r, b = (s.lng - st.pos.lng) * r;
+  var h = Math.sin(a / 2) * Math.sin(a / 2) + Math.cos(st.pos.lat * r) * Math.cos(s.lat * r) * Math.sin(b / 2) * Math.sin(b / 2);
+  var m = 2 * R * Math.asin(Math.sqrt(h));
+  return ' · ' + (m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1) + ' km');
+}
+function sosAlarm(d) {
+  vib([600, 200, 600, 200, 600]);
+  $('alarmT').textContent = (d.durum.join(', ') || 'Yardım lazım') + ' · ' + d.kisi + ' kişi' + mesafe(d);
+  $('alarm').style.display = 'flex';
+}
+$('alarmGor').onclick = function () { $('alarm').style.display = 'none'; go('liste'); };
+$('alarmKapat').onclick = function () { $('alarm').style.display = 'none'; };
+/* İnternet giderse şebekesiz mod kendiliğinden açılır */
+window.addEventListener('offline', function () { if (MESH && !st.meshOn) { meshBaslat(); toast('İnternet yok · Şebekesiz mod açıldı'); } });
+
 /* ---------- Başlat ---------- */
 netUpd(); chUpd(); counts(); sosScreen(); getPos();
+if (MESH && (load('meshPref', false) || !navigator.onLine || aktifSos)) meshBaslat();
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }

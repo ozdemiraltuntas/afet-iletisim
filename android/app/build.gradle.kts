@@ -56,3 +56,8 @@ android {
         }
     }
 }
+
+dependencies {
+    // Şebekesiz mod: Bluetooth + Wi-Fi ile telefondan telefona
+    implementation("com.google.android.gms:play-services-nearby:19.3.0")
+}

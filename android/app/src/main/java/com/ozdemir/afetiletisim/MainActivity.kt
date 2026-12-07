@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.DownloadManager
+import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
         const val YEREL_ADRES = "file:///android_asset/web/index.html"
         const val SURUM_API = "https://api.github.com/repos/ozdemiraltuntas/afet-iletisim/releases/latest"
         const val KONUM_ISTEK = 41
+        const val MESH_ISTEK = 42
     }
 
     private lateinit var web: WebView
@@ -49,6 +51,45 @@ class MainActivity : Activity() {
     private var konumKaynak: String? = null
     private var indirmeNo = -1L
     private var indirmeAlici: BroadcastReceiver? = null
+    private var mesh: Mesh? = null
+    private var meshAdBekleyen: String? = null
+
+    /** Web sayfasına JavaScript ile haber ver (her zaman ana iş parçacığında). */
+    fun js(kod: String) {
+        runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.afetMesh && $kod", null) }
+    }
+
+    private fun meshIzinleri(): Array<String> = when {
+        Build.VERSION.SDK_INT >= 33 -> arrayOf(
+            Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
+            Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.NEARBY_WIFI_DEVICES,
+            Manifest.permission.ACCESS_FINE_LOCATION)
+        Build.VERSION.SDK_INT >= 31 -> arrayOf(
+            Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_ADVERTISE,
+            Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION)
+        else -> arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
+    private fun meshIzinVar(): Boolean = Build.VERSION.SDK_INT < 23 ||
+        meshIzinleri().all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
+    private fun meshBaslat(ad: String) {
+        if (!meshIzinVar()) {
+            meshAdBekleyen = ad
+            requestPermissions(meshIzinleri(), MESH_ISTEK)
+            return
+        }
+        try {
+            @Suppress("DEPRECATION")
+            val bt = BluetoothAdapter.getDefaultAdapter()
+            if (bt != null && !bt.isEnabled) {
+                @Suppress("DEPRECATION")
+                startActivity(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            }
+        } catch (_: Exception) {}
+        if (mesh == null) mesh = Mesh(this) { js(it) }
+        mesh?.baslat(ad)
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -145,6 +186,12 @@ class MainActivity : Activity() {
             konumCevap?.invoke(konumKaynak, izin, false)
             konumCevap = null
         }
+        if (requestCode == MESH_ISTEK) {
+            val ad = meshAdBekleyen
+            meshAdBekleyen = null
+            if (meshIzinVar() && ad != null) meshBaslat(ad)
+            else js("afetMesh.onStatus(" + JSONObject.quote("Şebekesiz mod için Bluetooth / Yakındaki cihazlar iznini ver") + ")")
+        }
     }
 
     /** Geri tuşu: önce web uygulaması ana sayfaya döner, ana sayfadaysa uygulama kapanır. */
@@ -181,6 +228,18 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun version(): String = BuildConfig.VERSION_NAME
+
+        @JavascriptInterface
+        fun meshStart(ad: String) { runOnUiThread { meshBaslat(ad) } }
+
+        @JavascriptInterface
+        fun meshStop() { runOnUiThread { mesh?.durdur() } }
+
+        @JavascriptInterface
+        fun meshSend(mesaj: String, haric: String) { runOnUiThread { mesh?.gonder(mesaj, haric.ifBlank { null }) } }
+
+        @JavascriptInterface
+        fun meshSendTo(mesaj: String, kime: String) { runOnUiThread { mesh?.gonderTek(mesaj, kime) } }
 
         @JavascriptInterface
         fun checkUpdate() {
@@ -288,6 +347,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         indirmeAlici?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+        mesh?.durdur()
         web.destroy()
         super.onDestroy()
     }
