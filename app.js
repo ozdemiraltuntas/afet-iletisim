@@ -1,6 +1,7 @@
 /* Afet İletişim — web sürümü */
 'use strict';
-var VERSION = '0.1.0';
+var VERSION = '0.1.1';
+var ANDROID = !!window.AfetAndroid;
 
 /* ---------- İkonlar (çizgi SVG, resim yok) ---------- */
 var IC = {
@@ -203,12 +204,14 @@ function sosScreen() {
 $('shareSos').onclick = function () {
   if (!aktifSos) return;
   var t = sosText(aktifSos);
+  if (ANDROID) { AfetAndroid.share(t); return; }
   if (navigator.share) { navigator.share({ text: t }).catch(function () { smsAc(t); }); }
   else smsAc(t);
 };
 function smsAc(t) {
   var tel = (st.ayar.tel || '').replace(/\s/g, '');
-  location.href = 'sms:' + tel + (/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(t);
+  var u = 'sms:' + tel + (/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(t);
+  location.href = u;
 }
 $('cancelSos').onclick = function () {
   if (aktifSos) {
@@ -244,7 +247,7 @@ function drawSos() {
 $('sosList').addEventListener('click', function (e) {
   var c = e.target.closest('[data-claim]'), y = e.target.closest('[data-yol]');
   if (c) { st.sos.forEach(function (s) { if (String(s.id) === c.dataset.claim) s.ustlenen = s.ustlenen ? '' : (st.ayar.ekip || 'Ekibim'); }); save('sos', st.sos); drawSos(); counts(); }
-  if (y) { var s = st.sos.filter(function (x) { return String(x.id) === y.dataset.yol; })[0]; if (s) window.open('https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng, '_blank'); }
+  if (y) { var s = st.sos.filter(function (x) { return String(x.id) === y.dataset.yol; })[0]; if (s) disAc('https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng); }
 });
 
 /* ---------- İhtiyaçlar ---------- */
@@ -328,7 +331,16 @@ $('setSave').onclick = function () {
   st.ayar = { ad: $('setAd').value.trim(), ekip: $('setEkip').value.trim(), tel: $('setTel').value.trim() };
   save('ayar', st.ayar); toast('Kaydedildi');
 };
-$('ver').textContent = 'Afet İletişim · sürüm ' + VERSION;
+$('ver').textContent = 'Afet İletişim · web ' + VERSION + (ANDROID ? ' · uygulama ' + AfetAndroid.version() : '');
+function disAc(u) { if (ANDROID) AfetAndroid.open(u); else window.open(u, '_blank'); }
+if (ANDROID) {
+  $('apkBtn').textContent = 'GÜNCELLEMELERİ KONTROL ET';
+  $('apkBtn').onclick = function () { AfetAndroid.checkUpdate(); };
+} else {
+  $('apkBtn').onclick = function () { disAc('https://github.com/ozdemiraltuntas/afet-iletisim/releases/latest'); };
+}
+/* Android geri tuşu: ana sayfada değilsek ana sayfaya dön */
+window.afetBack = function () { if (cur !== 'ana') { go('ana'); return true; } return false; };
 
 /* ---------- Ana sayfa sayaçları ---------- */
 function counts() {

@@ -1,0 +1,90 @@
+name: APK derle ve yayınla
+
+# android/ klasöründe değişiklik olunca (veya elle "Run workflow") APK derlenir
+# ve GitHub Releases'a "AfetIletisim-vX.Y.Z.apk" olarak yüklenir.
+# Uygulamanın içindeki güncelleyici bu Releases sayfasına bakar.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Şifre kontrolü
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::KEYSTORE_PASS gizli anahtarı eklenmemiş (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: İmza anahtarı (ilk seferde oluştur, sonra hep aynısını kullan)
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ ! -f android/imza/afet.jks.enc ]; then
+            echo "İlk derleme: yeni imza anahtarı oluşturuluyor"
+            mkdir -p android/imza
+            keytool -genkeypair -keystore android/imza/afet.jks -storetype PKCS12 -alias afet \
+              -keyalg RSA -keysize 2048 -validity 15000 \
+              -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
+              -dname "CN=Ozdemir ALTUNTAS, O=Afet Iletisim, C=TR"
+            openssl enc -aes-256-cbc -pbkdf2 -salt -in android/imza/afet.jks \
+              -out android/imza/afet.jks.enc -pass env:KEYSTORE_PASS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android/imza/afet.jks.enc
+            git commit -m "İmza anahtarı (şifreli) eklendi [skip ci]"
+            git push
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -in android/imza/afet.jks.enc \
+              -out android/imza/afet.jks -pass env:KEYSTORE_PASS
+          fi
+
+      - name: Web dosyalarını APK'nın içine koy (internetsiz açılış için)
+        run: |
+          mkdir -p android/app/src/main/assets/web
+          cp index.html style.css app.js manifest.json sw.js icon.svg icon-192.png icon-512.png android/app/src/main/assets/web/
+
+      - name: APK derle
+        working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Sürüm numarası
+        id: v
+        run: echo "v=$(tr -d '[:space:]' < android/VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Releases'a yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.v }}
+          name: Afet İletişim ${{ steps.v.outputs.v }}
+          body_path: android/NOTLAR.md
+          files: android/app/build/outputs/apk/release/AfetIletisim-v*.apk
+          make_latest: true

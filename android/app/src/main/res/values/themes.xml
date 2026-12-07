@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Afet İletişim</string>
+    <style name="AfetTema" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:statusBarColor">@color/zemin</item>
+        <item name="android:navigationBarColor">@color/zemin</item>
+        <item name="android:colorAccent">#FF7A1A</item>
+    </style>
+    <color name="zemin">#0E1115</color>
+</resources>
