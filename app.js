@@ -1,7 +1,7 @@
 /* Afet İletişim 0.4 — web + Android (WebView) ortak uygulama
    Şebekesiz mod (Android): her şey Bluetooth + Wi-Fi ile telefondan telefona, köprülü aktarılır. */
 'use strict';
-var VERSION = '0.4.1';
+var VERSION = '0.4.2';
 var ANDROID = !!window.AfetAndroid;
 function bridge(f) { return ANDROID && typeof AfetAndroid[f] === 'function'; }
 var MESH = bridge('meshStart'), TORCH = bridge('torch');
@@ -779,4 +779,4 @@ window.afetMesh = {
 anaEkran(); getPos(function () { varligiYay(); }); etiketler();
 if (MESH && st.rol && (load('meshPref', true) || !navigator.onLine || st.aktif)) meshBaslat();
 hepsiniCoz().then(yenile);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});
