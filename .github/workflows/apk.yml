@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: apk
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   derle:
