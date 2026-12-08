@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.4.2">
+<link rel="stylesheet" href="style.css?v=0.4.3">
 <script>try{var t=localStorage.getItem('afet_tema');if(t)document.documentElement.setAttribute('data-tema',JSON.parse(t));}catch(e){}</script>
 </head>
 <body>
@@ -62,6 +62,7 @@
   <div class="fld"><span class="lb">Kurumun</span><select class="f" id="eKurum"><option value="">Seç</option><option>AFAD</option><option>AKUT</option><option>UMKE</option><option>GAME</option><option>İtfaiye</option><option>Belediye</option><option>Jandarma / JAK</option><option>Kızılay</option><option>Kayıtlı gönüllü ekip</option><option>Diğer</option></select></div>
   <div class="fld"><span class="lb">Ekibinin adı</span><input class="f" id="eEkip" placeholder="Örn. GAME Ekip 2"></div>
   <div class="fld"><span class="lb">Görevin</span><select class="f" id="eGorev"><option value="">Seç</option><option>Ekip lideri</option><option>Arama kurtarma</option><option>Sağlık</option><option>Lojistik</option><option>Ulaşım / sürücü</option><option>Haberleşme</option><option>Koordinasyon</option><option>Gönüllü</option></select></div>
+  <div class="fld"><span class="lb">Telsiz çağrı kodun (varsa)</span><input class="f" id="eKod" maxlength="12" autocapitalize="characters" placeholder="Örn. TA1ABC ya da KARTAL-2"></div>
   <div class="fld"><span class="lb">Telefonun (isteğe bağlı)</span><input class="f" id="eTel" inputmode="tel" placeholder="Ekip arkadaşların ulaşabilsin"></div>
   <label class="check"><input type="checkbox" id="eBeyan"> Bir arama kurtarma kurumunda ya da kayıtlı gönüllü ekipte görevli olduğumu, verdiğim bilgilerin doğru olduğunu ve afetzedelerin bilgilerini <b>yalnızca kurtarma amacıyla</b> kullanacağımı beyan ederim.</label>
   <button class="btn blue" id="eKaydet">EKİP OLARAK GİRİŞ YAP</button>
@@ -225,6 +226,6 @@
 <div class="foto" id="fotoBak"><img id="fotoImg" alt="Fotoğraf"></div>
 <div class="toast" id="toast"></div>
 </div>
-<script src="app.js?v=0.4.2"></script>
+<script src="app.js?v=0.4.3"></script>
 </body>
 </html>

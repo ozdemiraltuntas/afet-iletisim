@@ -138,6 +138,9 @@ textarea.f{resize:none;height:72px}
 .tag{color:#fff;font-size:10.5px;font-weight:900;border-radius:8px;padding:4px 8px;letter-spacing:.3px}
 .sm{border-radius:13px;padding:11px 12px;font-size:14px;font-weight:800;flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
 .sm svg{width:17px;height:17px}
+.kod{display:inline-block;background:var(--bluebg);color:var(--bluetx);font-family:"Roboto Mono",Consolas,monospace;font-weight:800;font-size:12px;letter-spacing:.3px;border-radius:7px;padding:2px 6px;margin-right:6px;vertical-align:1px}
+.msg.ben .kod,.msg.duyuru .kod,.tam .kod{background:rgba(255,255,255,.22);color:#fff}
+.tam .kod{font-size:18px;padding:3px 10px;border-radius:9px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;background:var(--line2);border-radius:14px;padding:10px 12px}
 .kv span{color:var(--muted);font-weight:600} .kv b{font-weight:700}
 

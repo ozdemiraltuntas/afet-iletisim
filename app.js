@@ -1,7 +1,9 @@
 /* Afet İletişim 0.4 — web + Android (WebView) ortak uygulama
    Şebekesiz mod (Android): her şey Bluetooth + Wi-Fi ile telefondan telefona, köprülü aktarılır. */
 'use strict';
-var VERSION = '0.4.2';
+var VERSION = '0.4.3';
+/* Telsiz çağrı kodu: varsa ismin başında rozet olarak görünür */
+function kodlu(kod, ad) { return (kod ? '<span class="kod">' + esc(kod) + '</span>' : '') + esc(ad || ''); }
 var ANDROID = !!window.AfetAndroid;
 function bridge(f) { return ANDROID && typeof AfetAndroid[f] === 'function'; }
 var MESH = bridge('meshStart'), TORCH = bridge('torch');
@@ -228,12 +230,12 @@ $('vkGeri').onclick = function () { if (st.rol) anaEkran(); else go('rol'); };
 /* Ekip kaydı */
 function ekDoldur() {
   var p = st.profil; $('eAd').value = p.ad || ''; $('eKurum').value = p.kurum || ''; $('eEkip').value = p.ekip || '';
-  $('eGorev').value = p.gorev || ''; $('eTel').value = p.tel || ''; $('eBeyan').checked = st.rol === 'ekip';
+  $('eGorev').value = p.gorev || ''; $('eTel').value = p.tel || ''; $('eKod').value = p.kod || ''; $('eBeyan').checked = st.rol === 'ekip';
   $('eKaydet').textContent = st.rol === 'ekip' ? 'KAYDET' : 'EKİP OLARAK GİRİŞ YAP';
 }
 $('ekGeri').onclick = function () { if (st.rol === 'ekip') go('ayar'); else go('rol'); };
 $('eKaydet').onclick = function () {
-  var p = { ad: $('eAd').value.trim(), kurum: $('eKurum').value, ekip: $('eEkip').value.trim(), gorev: $('eGorev').value, tel: $('eTel').value.trim() };
+  var p = { ad: $('eAd').value.trim(), kurum: $('eKurum').value, ekip: $('eEkip').value.trim(), gorev: $('eGorev').value, tel: $('eTel').value.trim(), kod: $('eKod').value.trim().toUpperCase() };
   if (!p.ad || !p.kurum || !p.ekip || !p.gorev) { toast('Ad, kurum, ekip ve görev zorunlu'); return; }
   if (!$('eBeyan').checked) { toast('Devam etmek için beyan kutusunu işaretle'); return; }
   st.profil = p; save('profil', p);
@@ -398,11 +400,11 @@ $('odaKaydet').onclick = function () {
     var devam = mk ? coz(o, mk.enc) : Promise.resolve(null);
     devam.then(function (m) {
       if (odaMod === 'kur' && !m) {
-        m = { ad: ad, sahip: DEV, yon: [DEV], uye: [{ dev: DEV, ad: st.profil.ad, ekip: st.profil.ekip }], red: [] };
+        m = { ad: ad, sahip: DEV, yon: [DEV], uye: [{ dev: DEV, ad: st.profil.ad, ekip: st.profil.ekip, kod: st.profil.kod || '' }], red: [] };
         return metaYaz(o, m).then(function () { toast('Oda kuruldu · yöneticisi sensin'); odaAc(id); });
       }
       if (m && benUye(m)) { odaAc(id); return; }
-      return sifrele(o, { ad: st.profil.ad, ekip: st.profil.ekip, kurum: st.profil.kurum, gorev: st.profil.gorev }).then(function (e) {
+      return sifrele(o, { ad: st.profil.ad, kod: st.profil.kod || '', ekip: st.profil.ekip, kurum: st.profil.kurum, gorev: st.profil.gorev }).then(function (e) {
         yayinla('istek', { id: id + '|' + DEV, oda: id, dev: DEV, enc: e, t: Date.now() });
         toast(m ? 'Katılım isteğin yöneticiye gönderildi' : 'Oda bulunamadı henüz; istek yakındaki telefonlara iletildi');
         odaAc(id);
@@ -421,7 +423,7 @@ function odadakiler(odaId) {   /* son 10 dakikada bu odada görünen ekip üyele
 function sonMsg(odaId) { var s = null; db.msg.forEach(function (m) { if (m.oda === odaId && (!s || m.t > s.t)) s = m; }); return s; }
 function okunmamis(odaId) { var t = st.okundu[odaId] || 0; return db.msg.filter(function (m) { return m.oda === odaId && m.t > t && m.dev !== DEV; }).length; }
 function odalarCiz() {
-  $('oKim').textContent = (st.profil.kurum ? st.profil.kurum + ' · ' : '') + (st.profil.ekip || '') + ' · ' + (st.profil.ad || '');
+  $('oKim').textContent = (st.profil.kod ? st.profil.kod + ' · ' : '') + (st.profil.ekip || '') + ' · ' + (st.profil.ad || '');
   sayilar(); etiketler();
   document.querySelectorAll('#oSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === oSeg); });
   $('oGorev').style.display = oSeg === 'gorev' ? 'grid' : 'none';
@@ -493,7 +495,7 @@ function mesajlarCiz() {
     var icerik = m;
     if (m.enc) { icerik = cozHazir(o, m.enc); if (icerik === undefined) { bekle.push(m); icerik = { txt: '…' }; } else if (icerik === null) icerik = { txt: '(çözülemedi)' }; }
     var ben = m.dev === DEV;
-    return '<div class="msg' + (ben ? ' ben' : '') + (m.duyuru ? ' duyuru' : '') + '"><div class="k">' + (m.duyuru ? 'DUYURU · ' : '') + (ben ? 'Sen' : esc(m.ad) + (m.ekip ? ' · ' + esc(m.ekip) : '')) + ' · ' + saat(m.t) + '</div>' +
+    return '<div class="msg' + (ben ? ' ben' : '') + (m.duyuru ? ' duyuru' : '') + '"><div class="k">' + (m.duyuru ? 'DUYURU · ' : '') + (ben ? kodlu(m.kod, 'Sen') : kodlu(m.kod, m.ad) + (m.ekip ? ' · ' + esc(m.ekip) : '')) + ' · ' + saat(m.t) + '</div>' +
       (icerik.f ? '<img src="data:image/jpeg;base64,' + icerik.f + '" data-foto alt="Fotoğraf">' : '') + (icerik.txt ? '<div class="m">' + esc(icerik.txt) + '</div>' : '') + '</div>';
   }).join('');
   $('msgs').scrollTop = $('msgs').scrollHeight;
@@ -503,7 +505,7 @@ $('msgs').addEventListener('click', function (e) { var i = e.target.closest('[da
 $('fotoBak').onclick = function () { kapat('fotoBak'); };
 function mesajGonder(txt, foto) {
   var o = st.oda; if (!o || (!txt && !foto)) return;
-  var m = { id: yeniId(), oda: o.id, t: Date.now(), dev: DEV, ad: st.profil.ad || 'Ekip', ekip: st.profil.ekip || '', duyuru: $('duyuruMu').checked };
+  var m = { id: yeniId(), oda: o.id, t: Date.now(), dev: DEV, ad: st.profil.ad || 'Ekip', kod: st.profil.kod || '', ekip: st.profil.ekip || '', duyuru: $('duyuruMu').checked };
   $('duyuruMu').checked = false;
   if (o.ekip) {
     if (!SUBTLE) { toast('Bu cihaz şifrelemeyi desteklemiyor'); return; }
@@ -546,7 +548,7 @@ ptt.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 /* Oda kişileri, davet ve onay */
 $('uyeBtn').onclick = function () { uyeSheet(); };
 function kisiSatir(k, sag) {
-  return '<button class="li" data-kisi="' + esc(k.dev) + '"><span class="av" style="background:' + renk(k.dev) + '">' + esc(bas(k.ad)) + '</span><span style="flex:1;min-width:0"><span class="t">' + esc(k.ad || 'İsimsiz') + (k.dev === DEV ? ' (sen)' : '') + '</span><span class="s">' + esc([k.ekip, k.gorev].filter(Boolean).join(' · ')) + (k.u ? ' · ' + ago(k.u) : '') + (mesafe(k) ? ' · ' + mesafe(k) : '') + '</span></span>' + (sag || '') + '</button>';
+  return '<button class="li" data-kisi="' + esc(k.dev) + '"><span class="av" style="background:' + renk(k.dev) + '">' + esc(bas(k.ad)) + '</span><span style="flex:1;min-width:0"><span class="t">' + kodlu(k.kod, k.ad || 'İsimsiz') + (k.dev === DEV ? ' (sen)' : '') + '</span><span class="s">' + esc([k.ekip, k.gorev].filter(Boolean).join(' · ')) + (k.u ? ' · ' + ago(k.u) : '') + (mesafe(k) ? ' · ' + mesafe(k) : '') + '</span></span>' + (sag || '') + '</button>';
 }
 function uyeSheet() {
   var o = st.oda; if (!o) return;
@@ -555,10 +557,10 @@ function uyeSheet() {
   var ist = yon ? istekler(o) : [];
   $('istekKutu').innerHTML = ist.length ? '<div class="lb">Katılım istekleri</div><div class="list">' + ist.map(function (r) {
     var b = cozHazir(o, r.enc) || {};
-    return '<div class="li"><span class="av" style="background:' + renk(r.dev) + '">' + esc(bas(b.ad)) + '</span><span style="flex:1;min-width:0"><span class="t">' + esc(b.ad || '…') + '</span><span class="s">' + esc([b.kurum, b.ekip, b.gorev].filter(Boolean).join(' · ')) + '</span></span>' +
+    return '<div class="li"><span class="av" style="background:' + renk(r.dev) + '">' + esc(bas(b.ad)) + '</span><span style="flex:1;min-width:0"><span class="t">' + kodlu(b.kod, b.ad || '…') + '</span><span class="s">' + esc([b.kurum, b.ekip, b.gorev].filter(Boolean).join(' · ')) + '</span></span>' +
       '<button class="sm" data-onay="' + esc(r.dev) + '" style="flex:none;background:var(--greenbg);color:var(--greentx)">Onayla</button><button class="sm" data-red="' + esc(r.dev) + '" style="flex:none;background:var(--redbg);color:var(--redtx)">Reddet</button></div>';
   }).join('') + '</div>' : '';
-  if (o.ekip) liste = m ? m.uye.map(function (x) { var k = bul('kim', x.dev) || {}; return { dev: x.dev, ad: x.ad, ekip: x.ekip, gorev: k.gorev, u: k.u, lat: k.lat, lng: k.lng, yon: x.dev === m.sahip || (m.yon || []).indexOf(x.dev) >= 0 }; }) : [];
+  if (o.ekip) liste = m ? m.uye.map(function (x) { var k = bul('kim', x.dev) || {}; return { dev: x.dev, ad: x.ad, kod: x.kod || k.kod, ekip: x.ekip, gorev: k.gorev, u: k.u, lat: k.lat, lng: k.lng, yon: x.dev === m.sahip || (m.yon || []).indexOf(x.dev) >= 0 }; }) : [];
   else liste = [{ dev: DEV, ad: st.profil.ad, ekip: st.profil.ekip, gorev: st.profil.gorev }].concat(odadakiler(o.id));
   $('uyeList').innerHTML = liste.length ? liste.map(function (k) { return kisiSatir(k, k.yon ? '<span class="tag" style="background:#334155">YÖNETİCİ</span>' : ''); }).join('') : '<div class="empty">Kimse yok</div>';
   var icerde = {}; liste.forEach(function (k) { icerde[k.dev] = 1; });
@@ -574,7 +576,7 @@ $('uyeOver').addEventListener('click', function (e) {
   if (on || red) {
     var m = JSON.parse(JSON.stringify(meta(o))), dev = (on || red).dataset[on ? 'onay' : 'red'];
     var r = bul('istek', o.id + '|' + dev), b = r ? (cozHazir(o, r.enc) || {}) : {};
-    if (on) m.uye.push({ dev: dev, ad: b.ad || '', ekip: b.ekip || '' }); else { m.red = m.red || []; m.red.push(dev); }
+    if (on) m.uye.push({ dev: dev, ad: b.ad || '', kod: b.kod || '', ekip: b.ekip || '' }); else { m.red = m.red || []; m.red.push(dev); }
     metaYaz(o, m).then(function () { toast(on ? (b.ad || 'Kişi') + ' odaya alındı' : 'İstek reddedildi'); uyeSheet(); odaCiz(); });
     if (on) ozelGonder(dev, 'onay', o);
     return;
@@ -588,7 +590,7 @@ function davetEt(dev, o) {
   if (o.ekip) {
     var m = meta(o);
     if (!benYonetici(m)) { toast('Ekip odasına sadece yönetici davet edebilir'); return; }
-    if (!m.uye.some(function (x) { return x.dev === dev; })) { m = JSON.parse(JSON.stringify(m)); m.uye.push({ dev: dev, ad: k.ad || '', ekip: k.ekip || '' }); metaYaz(o, m); }
+    if (!m.uye.some(function (x) { return x.dev === dev; })) { m = JSON.parse(JSON.stringify(m)); m.uye.push({ dev: dev, ad: k.ad || '', kod: k.kod || '', ekip: k.ekip || '' }); metaYaz(o, m); }
   }
   ozelGonder(dev, 'davet', o); toast((k.ad || 'Kişi') + ' ' + o.ad + ' odasına davet edildi'); kapat('uyeOver'); kapat('kisiOver');
 }
@@ -605,7 +607,7 @@ var kisiSecili = null;
 function kisiSheet(dev, odadan) {
   var k = bul('kim', dev) || { dev: dev, ad: '' }; kisiSecili = k;
   $('kAv').style.background = renk(dev); $('kAv').textContent = bas(k.ad);
-  $('kAd').textContent = k.ad || 'İsimsiz'; $('kAlt').textContent = [k.kurum, k.ekip, k.gorev].filter(Boolean).join(' · ') + (k.u ? ' · ' + ago(k.u) : '') + (mesafe(k) ? ' · ' + mesafe(k) : '');
+  $('kAd').innerHTML = kodlu(k.kod, k.ad || 'İsimsiz'); $('kAlt').textContent = [k.kurum, k.ekip, k.gorev].filter(Boolean).join(' · ') + (k.u ? ' · ' + ago(k.u) : '') + (mesafe(k) ? ' · ' + mesafe(k) : '');
   var o = st.oda && st.oda.ekip ? st.oda : null, m = o ? meta(o) : null;
   $('kYonetici').style.display = odadan && o && m && m.sahip === DEV && (m.yon || []).indexOf(dev) < 0 && m.uye.some(function (x) { return x.dev === dev; }) ? 'flex' : 'none';
   kapat('uyeOver'); $('kisiOver').classList.add('on');
@@ -618,7 +620,7 @@ $('kYonetici').onclick = function () { var o = st.oda, m = JSON.parse(JSON.strin
 
 /* Özel bildirimler: dürt / çağrı / davet / onay */
 function ozelGonder(kime, tur, o) {
-  yayinla('ozel', { id: yeniId(), t: Date.now(), dev: DEV, ad: st.profil.ad, ekip: st.profil.ekip, kime: kime, tur: tur, oda: o ? o.id : '', odaAd: o ? o.ad : '', ekipOda: !!(o && o.ekip) });
+  yayinla('ozel', { id: yeniId(), t: Date.now(), dev: DEV, ad: st.profil.ad, kod: st.profil.kod || '', ekip: st.profil.ekip, kime: kime, tur: tur, oda: o ? o.id : '', odaAd: o ? o.ad : '', ekipOda: !!(o && o.ekip) });
 }
 var zilT = null;
 function zil() { zilDur(); var n = 0; (function c() { bip(880, .25, .5); setTimeout(function () { bip(660, .25, .5); }, 300); vib([400, 200, 400]); if (++n < 12) zilT = setTimeout(c, 2200); })(); }
@@ -626,12 +628,12 @@ function zilDur() { clearTimeout(zilT); zilT = null; }
 var cagriOda = null;
 function ozelGeldi(z) {
   if (z.kime !== DEV || simdi() - z.t > 900000) return;
-  if (z.tur === 'durt') { vib([150, 80, 150, 80, 150]); bip(1200, .12, .4); toast((z.ad || 'Bir ekip üyesi') + ' seni dürttü'); return; }
+  if (z.tur === 'durt') { vib([150, 80, 150, 80, 150]); bip(1200, .12, .4); toast((z.kod ? z.kod + ' ' : '') + (z.ad || 'Bir ekip üyesi') + ' seni dürttü'); return; }
   if (z.tur === 'onay') { toast(z.odaAd + ' odasına katılımın onaylandı'); bip(1000, .15, .4); return; }
   cagriOda = z;
   $('cagriUst').textContent = z.tur === 'cagri' ? 'ÖZEL ÇAĞRI' : 'ODA DAVETİ';
   $('cagriIc').innerHTML = svg(z.tur === 'cagri' ? 'zil' : 'davet');
-  $('cagriAd').textContent = z.ad || 'Bir ekip üyesi';
+  $('cagriAd').innerHTML = kodlu(z.kod, z.ad || 'Bir ekip üyesi');
   $('cagriT').textContent = (z.ekip ? z.ekip + ' · ' : '') + (z.tur === 'cagri' ? 'seni ' : 'seni davet ediyor: ') + z.odaAd + (z.tur === 'cagri' ? ' odasına çağırıyor' : '') + (z.ekipOda ? ' (şifreyi ekip yöneticinden al)' : '');
   $('cagri').classList.add('on'); if (z.tur === 'cagri') zil(); else { vib([300, 100, 300]); bip(900, .2, .5); }
 }
@@ -691,7 +693,7 @@ function nokta(lat, lng, r, yazi, buyuk) { return L.circleMarker([lat, lng], { r
 function haritaCiz() {
   if (!map) { map = L.map('map', { preferCanvas: true }).setView([39, 35], 6); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); katman = L.layerGroup().addTo(map); }
   map.invalidateSize(); katman.clearLayers();
-  kisilerListe().forEach(function (k) { if (k.lat) nokta(k.lat, k.lng, '#0EA5E9', '<b>' + esc(k.ad) + '</b><br>' + esc(k.ekip || '')).addTo(katman); });
+  kisilerListe().forEach(function (k) { if (k.lat) nokta(k.lat, k.lng, '#0EA5E9', '<b>' + (k.kod ? esc(k.kod) + ' · ' : '') + esc(k.ad) + '</b><br>' + esc(k.ekip || '')).addTo(katman); });
   db.sos.forEach(function (s) { if (s.lat && s.acik && s.dev !== DEV) nokta(s.lat, s.lng, s.ustlenen ? '#059669' : '#E5352B', '<b>' + esc((s.durum || []).join(', ') || 'S.O.S') + '</b>' + (s.ustlenen ? '<br>' + esc(s.ustlenen) + ' üstlendi' : ''), true).addTo(katman); });
   var odak = st.odak; st.odak = null;
   getPos(function (p) { if (p) nokta(p.lat, p.lng, '#2563EB', 'Sen').addTo(katman); if (odak) map.setView([odak.lat, odak.lng], 17); else if (p) map.setView([p.lat, p.lng], 15); });
@@ -731,7 +733,7 @@ function yayinla(k, d) { d.u = Date.now(); ekle(k, d); gonder(k, d); }
 function varligiYay() {
   if (st.rol !== 'ekip') return;
   var o = st.oda && !st.oda.ekip ? st.oda.id : '';
-  var k = { id: DEV, dev: DEV, rol: 'ekip', ad: st.profil.ad, ekip: st.profil.ekip, kurum: st.profil.kurum, gorev: st.profil.gorev, oda: o };
+  var k = { id: DEV, dev: DEV, rol: 'ekip', ad: st.profil.ad, kod: st.profil.kod || '', ekip: st.profil.ekip, kurum: st.profil.kurum, gorev: st.profil.gorev, oda: o };
   if (st.pos) { k.lat = st.pos.lat; k.lng = st.pos.lng; k.acc = st.pos.acc; }
   yayinla('kim', k);
 }

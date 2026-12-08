@@ -1,6 +1,6 @@
 /* Afet İletişim — çevrimdışı önbellek. Sürüm değişince eski önbellek silinir. */
-var CACHE = 'afet-0.4.2';
-var FILES = ['./', 'index.html', 'style.css?v=0.4.2', 'app.js?v=0.4.2', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo-96.png'];
+var CACHE = 'afet-0.4.3';
+var FILES = ['./', 'index.html', 'style.css?v=0.4.3', 'app.js?v=0.4.3', 'manifest.json', 'icon-192.png', 'icon-512.png', 'logo-96.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }));
