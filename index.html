@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=0.4.0">
+<link rel="stylesheet" href="style.css?v=0.4.1">
 <script>try{var t=localStorage.getItem('afet_tema');if(t)document.documentElement.setAttribute('data-tema',JSON.parse(t));}catch(e){}</script>
 </head>
 <body>
@@ -98,7 +98,7 @@
 
 <!-- ============ 5. EKİP: ODALAR ============ -->
 <section class="scr" id="s-odalar">
-  <div class="hero mavi"><div class="row sp"><div style="min-width:0"><div class="sub" id="oKim"></div><div class="h1">Odalar</div></div><button class="badge" data-go="sos" id="oSosSay">0 S.O.S</button></div>
+  <div class="hero mavi"><div class="row sp"><div style="min-width:0"><div class="sub" id="oKim"></div><div class="h1">Odalar</div></div><button class="badge" data-go="sos" id="oSosSay">S.O.S yok</button></div>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:12px"><span class="cam" id="oNet"></span><span class="cam" id="oMesh"></span><span class="cam" id="oKisi"></span></div></div>
   <button class="uyari red" id="oYakin" data-go="sos" style="display:none;text-align:left;width:100%"></button>
   <div class="seg" id="oSeg"><button data-s="gorev" class="on">Görev odaları</button><button data-s="kanal">Kanal 1–100</button><button data-s="ekip">Ekip odaları</button></div>
@@ -130,7 +130,7 @@
 
 <!-- ============ 7. EKİP: S.O.S ============ -->
 <section class="scr" id="s-sos">
-  <div class="hero kirmizi"><div class="row sp"><div><div class="sub">Afetzedelerden gelen çağrılar</div><div class="h1">Yardım çağrıları</div></div><span class="badge" id="sSay">0 AÇIK</span></div></div>
+  <div class="hero kirmizi"><div class="row sp"><div><div class="sub">Afetzedelerden gelen çağrılar</div><div class="h1">Yardım çağrıları</div></div><span class="badge" id="sSay">Çağrı yok</span></div></div>
   <div class="seg iki" id="sSeg"><button data-s="acik" class="on">Açık</button><button data-s="kapali">Kurtarılan</button></div>
   <div id="sosList" class="col"></div>
 </section>
@@ -225,6 +225,6 @@
 <div class="foto" id="fotoBak"><img id="fotoImg" alt="Fotoğraf"></div>
 <div class="toast" id="toast"></div>
 </div>
-<script src="app.js?v=0.4.0"></script>
+<script src="app.js?v=0.4.1"></script>
 </body>
 </html>

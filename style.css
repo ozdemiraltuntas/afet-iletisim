@@ -21,6 +21,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .app{max-width:560px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .scr{display:none;flex:1;flex-direction:column;gap:14px;padding:0 18px 18px;overflow-y:auto;min-height:0}
 .scr.on{display:flex}
+/* İçerik sığmazsa kutular ezilmesin, sayfa kaysın */
+.scr > :not(.msgs):not(#map):not(.soswrap):not(.bekle){flex-shrink:0}
 .pad{padding-top:max(18px,env(safe-area-inset-top))}
 .h1{font-size:24px;font-weight:900;letter-spacing:-.6px}
 .h2{font-size:30px;font-weight:900;letter-spacing:-1px;line-height:1.1}

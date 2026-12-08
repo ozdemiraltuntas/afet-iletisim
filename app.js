@@ -1,7 +1,7 @@
 /* Afet İletişim 0.4 — web + Android (WebView) ortak uygulama
    Şebekesiz mod (Android): her şey Bluetooth + Wi-Fi ile telefondan telefona, köprülü aktarılır. */
 'use strict';
-var VERSION = '0.4.0';
+var VERSION = '0.4.1';
 var ANDROID = !!window.AfetAndroid;
 function bridge(f) { return ANDROID && typeof AfetAndroid[f] === 'function'; }
 var MESH = bridge('meshStart'), TORCH = bridge('torch');
@@ -647,7 +647,7 @@ document.querySelectorAll('#sSeg button').forEach(function (b) { b.onclick = fun
 function acikSoslar() { return db.sos.filter(function (s) { return s.acik && s.dev !== DEV; }).sort(function (a, b) { if (!!a.ustlenen !== !!b.ustlenen) return a.ustlenen ? 1 : -1; return (mesafeM(a) || 1e9) - (mesafeM(b) || 1e9) || (b.u || b.t) - (a.u || a.t); }); }
 function sosCiz() {
   var acik = acikSoslar(), kap = db.sos.filter(function (s) { return !s.acik && s.dev !== DEV; }).slice(0, 20);
-  $('sSay').textContent = acik.length + ' AÇIK';
+  $('sSay').textContent = acik.length ? acik.length + ' açık çağrı' : 'Çağrı yok';
   document.querySelectorAll('#sSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sSeg); });
   var l = sSeg === 'acik' ? acik : kap;
   if (!l.length) { $('sosList').innerHTML = '<div class="empty">' + (sSeg === 'acik' ? 'Şu an açık çağrı yok.<br>Yakın moddaki telefonlardan gelen çağrılar burada görünür.' : 'Kurtarılan yok.') + '</div>'; return; }
@@ -669,7 +669,7 @@ $('sosList').addEventListener('click', function (e) {
   else disAc('https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lng);
 });
 function disAc(u) { if (bridge('open')) AfetAndroid.open(u); else window.open(u, '_blank'); }
-function sayilar() { var n = acikSoslar().filter(function (s) { return !s.ustlenen; }).length; $('oSosSay').textContent = n + ' S.O.S'; $('navSos').style.display = n ? 'block' : 'none'; $('navSos').textContent = n; }
+function sayilar() { var n = acikSoslar().filter(function (s) { return !s.ustlenen; }).length; $('oSosSay').textContent = n ? n + ' S.O.S' : 'S.O.S yok'; $('navSos').style.display = n ? 'block' : 'none'; $('navSos').textContent = n; }
 function sosAlarm(s) {
   if (st.rol !== 'ekip') return;
   vib([700, 200, 700, 200, 700]); bip(1400, .3, .7); setTimeout(function () { bip(1400, .3, .7); }, 450);
